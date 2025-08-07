@@ -1,0 +1,315 @@
+mysql> create database db8;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use db8;
+Database changed
+mysql> create table reaction (id int auto_increment primary key, user_name varchar(100), reaction_type varchar(20), post_id int, created_at datetime, location varchar(100), mood_level int, comment text); insert into reaction (user_name, reaction_type, post_id, created_at, location, mood_level, comment) values ('alice', 'like', 101, '2025-08-07 10:15:00', 'new york', 8, 'nice post!'), ('bob', 'love', 102, '2025-08-06 14:20:00', 'los angeles', 9, 'awesome!'), ('charlie', 'angry', 101, '2025-08-05 09:10:00', 'chicago', 3, null), ('diana', 'wow', 103, '2025-08-07 08:30:00', 'miami', 7, 'interesting point.'), ('ethan', 'sad', 104, '2025-08-04 16:45:00', 'dallas', 2, null), ('fiona', 'love', 102, '2025-08-07 12:00:00', 'boston', 6, 'well said.'), ('george', 'like', 105, '2025-08-03 11:25:00', 'seattle', 5, null), ('hannah', 'like', 106, '2025-08-07 15:50:00', 'denver', 9, 'completely agree!'), ('ian', 'angry', 107, '2025-08-06 13:15:00', 'phoenix', 4, 'not okay with this.'), ('jane', 'sad', 108, '2025-08-02 18:40:00', 'atlanta', 1, null), ('sam', 'like', 101, '2025-08-07 10:50:00', 'new york', 8, null), ('anita', 'wow', 109, '2025-08-01 20:10:00', 'houston', 7, null), ('brian', 'love', 110, '2025-08-07 09:05:00', 'san francisco', 10, 'fantastic work!'), ('catherine', 'like', 111, '2025-08-07 08:55:00', 'new york', 6, null), ('daniel', 'angry', 112, '2025-08-05 17:35:00', 'chicago', 2, null);
+Query OK, 0 rows affected (0.03 sec)
+
+Query OK, 15 rows affected (0.01 sec)
+Records: 15  Duplicates: 0  Warnings: 0
+
+mysql> select * from reaction where user_name like 'a%';
++----+-----------+---------------+---------+---------------------+----------+------------+------------+
+| id | user_name | reaction_type | post_id | created_at          | location | mood_level | comment    |
++----+-----------+---------------+---------+---------------------+----------+------------+------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york |          8 | nice post! |
+| 12 | anita     | wow           |     109 | 2025-08-01 20:10:00 | houston  |          7 | NULL       |
++----+-----------+---------------+---------+---------------------+----------+------------+------------+
+2 rows in set (0.00 sec)
+
+mysql> select user_name as reactor, reaction_type as type from reaction;
++-----------+-------+
+| reactor   | type  |
++-----------+-------+
+| alice     | like  |
+| bob       | love  |
+| charlie   | angry |
+| diana     | wow   |
+| ethan     | sad   |
+| fiona     | love  |
+| george    | like  |
+| hannah    | like  |
+| ian       | angry |
+| jane      | sad   |
+| sam       | like  |
+| anita     | wow   |
+| brian     | love  |
+| catherine | like  |
+| daniel    | angry |
++-----------+-------+
+15 rows in set (0.00 sec)
+
+mysql> select * from reaction where mood_level between 4 and 8;
++----+-----------+---------------+---------+---------------------+----------+------------+---------------------+
+| id | user_name | reaction_type | post_id | created_at          | location | mood_level | comment             |
++----+-----------+---------------+---------+---------------------+----------+------------+---------------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york |          8 | nice post!          |
+|  4 | diana     | wow           |     103 | 2025-08-07 08:30:00 | miami    |          7 | interesting point.  |
+|  6 | fiona     | love          |     102 | 2025-08-07 12:00:00 | boston   |          6 | well said.          |
+|  7 | george    | like          |     105 | 2025-08-03 11:25:00 | seattle  |          5 | NULL                |
+|  9 | ian       | angry         |     107 | 2025-08-06 13:15:00 | phoenix  |          4 | not okay with this. |
+| 11 | sam       | like          |     101 | 2025-08-07 10:50:00 | new york |          8 | NULL                |
+| 12 | anita     | wow           |     109 | 2025-08-01 20:10:00 | houston  |          7 | NULL                |
+| 14 | catherine | like          |     111 | 2025-08-07 08:55:00 | new york |          6 | NULL                |
++----+-----------+---------------+---------+---------------------+----------+------------+---------------------+
+8 rows in set (0.00 sec)
+
+mysql> select * from reaction where reaction_type = 'like' and mood_level > 7;
++----+-----------+---------------+---------+---------------------+----------+------------+-------------------+
+| id | user_name | reaction_type | post_id | created_at          | location | mood_level | comment           |
++----+-----------+---------------+---------+---------------------+----------+------------+-------------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york |          8 | nice post!        |
+|  8 | hannah    | like          |     106 | 2025-08-07 15:50:00 | denver   |          9 | completely agree! |
+| 11 | sam       | like          |     101 | 2025-08-07 10:50:00 | new york |          8 | NULL              |
++----+-----------+---------------+---------+---------------------+----------+------------+-------------------+
+3 rows in set (0.00 sec)
+
+mysql> select * from reaction where reaction_type = 'love' or reaction_type = 'angry';
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+| id | user_name | reaction_type | post_id | created_at          | location      | mood_level | comment             |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+|  2 | bob       | love          |     102 | 2025-08-06 14:20:00 | los angeles   |          9 | awesome!            |
+|  3 | charlie   | angry         |     101 | 2025-08-05 09:10:00 | chicago       |          3 | NULL                |
+|  6 | fiona     | love          |     102 | 2025-08-07 12:00:00 | boston        |          6 | well said.          |
+|  9 | ian       | angry         |     107 | 2025-08-06 13:15:00 | phoenix       |          4 | not okay with this. |
+| 13 | brian     | love          |     110 | 2025-08-07 09:05:00 | san francisco |         10 | fantastic work!     |
+| 15 | daniel    | angry         |     112 | 2025-08-05 17:35:00 | chicago       |          2 | NULL                |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+6 rows in set (0.00 sec)
+
+mysql> select * from reaction where reaction_type != 'sad';
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+| id | user_name | reaction_type | post_id | created_at          | location      | mood_level | comment             |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york      |          8 | nice post!          |
+|  2 | bob       | love          |     102 | 2025-08-06 14:20:00 | los angeles   |          9 | awesome!            |
+|  3 | charlie   | angry         |     101 | 2025-08-05 09:10:00 | chicago       |          3 | NULL                |
+|  4 | diana     | wow           |     103 | 2025-08-07 08:30:00 | miami         |          7 | interesting point.  |
+|  6 | fiona     | love          |     102 | 2025-08-07 12:00:00 | boston        |          6 | well said.          |
+|  7 | george    | like          |     105 | 2025-08-03 11:25:00 | seattle       |          5 | NULL                |
+|  8 | hannah    | like          |     106 | 2025-08-07 15:50:00 | denver        |          9 | completely agree!   |
+|  9 | ian       | angry         |     107 | 2025-08-06 13:15:00 | phoenix       |          4 | not okay with this. |
+| 11 | sam       | like          |     101 | 2025-08-07 10:50:00 | new york      |          8 | NULL                |
+| 12 | anita     | wow           |     109 | 2025-08-01 20:10:00 | houston       |          7 | NULL                |
+| 13 | brian     | love          |     110 | 2025-08-07 09:05:00 | san francisco |         10 | fantastic work!     |
+| 14 | catherine | like          |     111 | 2025-08-07 08:55:00 | new york      |          6 | NULL                |
+| 15 | daniel    | angry         |     112 | 2025-08-05 17:35:00 | chicago       |          2 | NULL                |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+13 rows in set (0.00 sec)
+
+mysql> select * from reaction where reaction_type in ('like', 'wow', 'love');
++----+-----------+---------------+---------+---------------------+---------------+------------+--------------------+
+| id | user_name | reaction_type | post_id | created_at          | location      | mood_level | comment            |
++----+-----------+---------------+---------+---------------------+---------------+------------+--------------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york      |          8 | nice post!         |
+|  2 | bob       | love          |     102 | 2025-08-06 14:20:00 | los angeles   |          9 | awesome!           |
+|  4 | diana     | wow           |     103 | 2025-08-07 08:30:00 | miami         |          7 | interesting point. |
+|  6 | fiona     | love          |     102 | 2025-08-07 12:00:00 | boston        |          6 | well said.         |
+|  7 | george    | like          |     105 | 2025-08-03 11:25:00 | seattle       |          5 | NULL               |
+|  8 | hannah    | like          |     106 | 2025-08-07 15:50:00 | denver        |          9 | completely agree!  |
+| 11 | sam       | like          |     101 | 2025-08-07 10:50:00 | new york      |          8 | NULL               |
+| 12 | anita     | wow           |     109 | 2025-08-01 20:10:00 | houston       |          7 | NULL               |
+| 13 | brian     | love          |     110 | 2025-08-07 09:05:00 | san francisco |         10 | fantastic work!    |
+| 14 | catherine | like          |     111 | 2025-08-07 08:55:00 | new york      |          6 | NULL               |
++----+-----------+---------------+---------+---------------------+---------------+------------+--------------------+
+10 rows in set (0.00 sec)
+
+mysql> select * from reaction where comment is null;
++----+-----------+---------------+---------+---------------------+----------+------------+---------+
+| id | user_name | reaction_type | post_id | created_at          | location | mood_level | comment |
++----+-----------+---------------+---------+---------------------+----------+------------+---------+
+|  3 | charlie   | angry         |     101 | 2025-08-05 09:10:00 | chicago  |          3 | NULL    |
+|  5 | ethan     | sad           |     104 | 2025-08-04 16:45:00 | dallas   |          2 | NULL    |
+|  7 | george    | like          |     105 | 2025-08-03 11:25:00 | seattle  |          5 | NULL    |
+| 10 | jane      | sad           |     108 | 2025-08-02 18:40:00 | atlanta  |          1 | NULL    |
+| 11 | sam       | like          |     101 | 2025-08-07 10:50:00 | new york |          8 | NULL    |
+| 12 | anita     | wow           |     109 | 2025-08-01 20:10:00 | houston  |          7 | NULL    |
+| 14 | catherine | like          |     111 | 2025-08-07 08:55:00 | new york |          6 | NULL    |
+| 15 | daniel    | angry         |     112 | 2025-08-05 17:35:00 | chicago  |          2 | NULL    |
++----+-----------+---------------+---------+---------------------+----------+------------+---------+
+8 rows in set (0.00 sec)
+
+mysql> select * from reaction where comment is not null;
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+| id | user_name | reaction_type | post_id | created_at          | location      | mood_level | comment             |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york      |          8 | nice post!          |
+|  2 | bob       | love          |     102 | 2025-08-06 14:20:00 | los angeles   |          9 | awesome!            |
+|  4 | diana     | wow           |     103 | 2025-08-07 08:30:00 | miami         |          7 | interesting point.  |
+|  6 | fiona     | love          |     102 | 2025-08-07 12:00:00 | boston        |          6 | well said.          |
+|  8 | hannah    | like          |     106 | 2025-08-07 15:50:00 | denver        |          9 | completely agree!   |
+|  9 | ian       | angry         |     107 | 2025-08-06 13:15:00 | phoenix       |          4 | not okay with this. |
+| 13 | brian     | love          |     110 | 2025-08-07 09:05:00 | san francisco |         10 | fantastic work!     |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+7 rows in set (0.00 sec)
+
+mysql> select upper(user_name) as user_upper from reaction;
++------------+
+| user_upper |
++------------+
+| ALICE      |
+| BOB        |
+| CHARLIE    |
+| DIANA      |
+| ETHAN      |
+| FIONA      |
+| GEORGE     |
+| HANNAH     |
+| IAN        |
+| JANE       |
+| SAM        |
+| ANITA      |
+| BRIAN      |
+| CATHERINE  |
+| DANIEL     |
++------------+
+15 rows in set (0.00 sec)
+
+mysql> select lower(reaction_type) as type_lower from reaction;
++------------+
+| type_lower |
++------------+
+| like       |
+| love       |
+| angry      |
+| wow        |
+| sad        |
+| love       |
+| like       |
+| like       |
+| angry      |
+| sad        |
+| like       |
+| wow        |
+| love       |
+| like       |
+| angry      |
++------------+
+15 rows in set (0.00 sec)
+
+mysql> select * from reaction where length(user_name) > 6;
++----+-----------+---------------+---------+---------------------+----------+------------+---------+
+| id | user_name | reaction_type | post_id | created_at          | location | mood_level | comment |
++----+-----------+---------------+---------+---------------------+----------+------------+---------+
+|  3 | charlie   | angry         |     101 | 2025-08-05 09:10:00 | chicago  |          3 | NULL    |
+| 14 | catherine | like          |     111 | 2025-08-07 08:55:00 | new york |          6 | NULL    |
++----+-----------+---------------+---------+---------------------+----------+------------+---------+
+2 rows in set (0.00 sec)
+
+mysql> select * from reaction where date(created_at) = date(now());
++----+-----------+---------------+---------+---------------------+---------------+------------+--------------------+
+| id | user_name | reaction_type | post_id | created_at          | location      | mood_level | comment            |
++----+-----------+---------------+---------+---------------------+---------------+------------+--------------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york      |          8 | nice post!         |
+|  4 | diana     | wow           |     103 | 2025-08-07 08:30:00 | miami         |          7 | interesting point. |
+|  6 | fiona     | love          |     102 | 2025-08-07 12:00:00 | boston        |          6 | well said.         |
+|  8 | hannah    | like          |     106 | 2025-08-07 15:50:00 | denver        |          9 | completely agree!  |
+| 11 | sam       | like          |     101 | 2025-08-07 10:50:00 | new york      |          8 | NULL               |
+| 13 | brian     | love          |     110 | 2025-08-07 09:05:00 | san francisco |         10 | fantastic work!    |
+| 14 | catherine | like          |     111 | 2025-08-07 08:55:00 | new york      |          6 | NULL               |
++----+-----------+---------------+---------+---------------------+---------------+------------+--------------------+
+7 rows in set (0.00 sec)
+
+mysql> select date(created_at) as reaction_date from reaction;
++---------------+
+| reaction_date |
++---------------+
+| 2025-08-07    |
+| 2025-08-06    |
+| 2025-08-05    |
+| 2025-08-07    |
+| 2025-08-04    |
+| 2025-08-07    |
+| 2025-08-03    |
+| 2025-08-07    |
+| 2025-08-06    |
+| 2025-08-02    |
+| 2025-08-07    |
+| 2025-08-01    |
+| 2025-08-07    |
+| 2025-08-07    |
+| 2025-08-05    |
++---------------+
+15 rows in set (0.00 sec)
+
+mysql> select * from reaction where user_name like '%an%';
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+| id | user_name | reaction_type | post_id | created_at          | location      | mood_level | comment             |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+|  4 | diana     | wow           |     103 | 2025-08-07 08:30:00 | miami         |          7 | interesting point.  |
+|  5 | ethan     | sad           |     104 | 2025-08-04 16:45:00 | dallas        |          2 | NULL                |
+|  8 | hannah    | like          |     106 | 2025-08-07 15:50:00 | denver        |          9 | completely agree!   |
+|  9 | ian       | angry         |     107 | 2025-08-06 13:15:00 | phoenix       |          4 | not okay with this. |
+| 10 | jane      | sad           |     108 | 2025-08-02 18:40:00 | atlanta       |          1 | NULL                |
+| 12 | anita     | wow           |     109 | 2025-08-01 20:10:00 | houston       |          7 | NULL                |
+| 13 | brian     | love          |     110 | 2025-08-07 09:05:00 | san francisco |         10 | fantastic work!     |
+| 15 | daniel    | angry         |     112 | 2025-08-05 17:35:00 | chicago       |          2 | NULL                |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+8 rows in set (0.00 sec)
+
+mysql> select user_name, mood_level, round(mood_level / 5.0) * 5 as rounded_mood from reaction;
++-----------+------------+--------------+
+| user_name | mood_level | rounded_mood |
++-----------+------------+--------------+
+| alice     |          8 |           10 |
+| bob       |          9 |           10 |
+| charlie   |          3 |            5 |
+| diana     |          7 |            5 |
+| ethan     |          2 |            0 |
+| fiona     |          6 |            5 |
+| george    |          5 |            5 |
+| hannah    |          9 |           10 |
+| ian       |          4 |            5 |
+| jane      |          1 |            0 |
+| sam       |          8 |           10 |
+| anita     |          7 |            5 |
+| brian     |         10 |           10 |
+| catherine |          6 |            5 |
+| daniel    |          2 |            0 |
++-----------+------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> select upper(substr(user_name, 1, 2)) as initials from reaction;
++----------+
+| initials |
++----------+
+| AL       |
+| BO       |
+| CH       |
+| DI       |
+| ET       |
+| FI       |
+| GE       |
+| HA       |
+| IA       |
+| JA       |
+| SA       |
+| AN       |
+| BR       |
+| CA       |
+| DA       |
++----------+
+15 rows in set (0.00 sec)
+
+mysql> select * from reaction where post_id not in (10, 20, 30);
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+| id | user_name | reaction_type | post_id | created_at          | location      | mood_level | comment             |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+|  1 | alice     | like          |     101 | 2025-08-07 10:15:00 | new york      |          8 | nice post!          |
+|  2 | bob       | love          |     102 | 2025-08-06 14:20:00 | los angeles   |          9 | awesome!            |
+|  3 | charlie   | angry         |     101 | 2025-08-05 09:10:00 | chicago       |          3 | NULL                |
+|  4 | diana     | wow           |     103 | 2025-08-07 08:30:00 | miami         |          7 | interesting point.  |
+|  5 | ethan     | sad           |     104 | 2025-08-04 16:45:00 | dallas        |          2 | NULL                |
+|  6 | fiona     | love          |     102 | 2025-08-07 12:00:00 | boston        |          6 | well said.          |
+|  7 | george    | like          |     105 | 2025-08-03 11:25:00 | seattle       |          5 | NULL                |
+|  8 | hannah    | like          |     106 | 2025-08-07 15:50:00 | denver        |          9 | completely agree!   |
+|  9 | ian       | angry         |     107 | 2025-08-06 13:15:00 | phoenix       |          4 | not okay with this. |
+| 10 | jane      | sad           |     108 | 2025-08-02 18:40:00 | atlanta       |          1 | NULL                |
+| 11 | sam       | like          |     101 | 2025-08-07 10:50:00 | new york      |          8 | NULL                |
+| 12 | anita     | wow           |     109 | 2025-08-01 20:10:00 | houston       |          7 | NULL                |
+| 13 | brian     | love          |     110 | 2025-08-07 09:05:00 | san francisco |         10 | fantastic work!     |
+| 14 | catherine | like          |     111 | 2025-08-07 08:55:00 | new york      |          6 | NULL                |
+| 15 | daniel    | angry         |     112 | 2025-08-05 17:35:00 | chicago       |          2 | NULL                |
++----+-----------+---------------+---------+---------------------+---------------+------------+---------------------+
+15 rows in set (0.00 sec)
